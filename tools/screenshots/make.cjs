@@ -43,7 +43,10 @@ const PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewp
       const url = new URL(route.request().url());
       if (url.pathname === "/") return route.fulfill({ body: PAGE, contentType: "text/html" });
       if (url.pathname === "/mock.js") return route.fulfill({ path: path.join(__dirname, "mock.js"), contentType: "text/javascript" });
-      if (url.pathname.startsWith("/pv_assistant_static/")) return route.fulfill({ path: path.join(frontend, path.basename(url.pathname)), contentType: "text/javascript" });
+      if (url.pathname.startsWith("/pv_assistant_static/")) {
+        const rel = url.pathname.slice("/pv_assistant_static/".length);
+        return route.fulfill({ path: path.join(frontend, rel), contentType: rel.endsWith(".woff2") ? "font/woff2" : "text/javascript" });
+      }
       return route.fulfill({ status: 404, body: "" });
     });
     await page.goto("http://x.test/");

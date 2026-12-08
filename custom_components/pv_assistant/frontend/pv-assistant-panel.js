@@ -1,5 +1,12 @@
 // the helper modules are loaded with the same ?v=<version> as this file, so an update never mixes new and cached modules
 const version = new URL(import.meta.url).search;
+// The font Outfit ships with the integration (fonts/, SIL Open Font License), so the panel looks the same on every device and works
+// offline. A @font-face inside the shadow root is ignored by browsers, so the font is registered for the document with the FontFace
+// API; until it has loaded the fallback fonts of the font stack are shown.
+try {
+  const face = new FontFace("Outfit", `url(${new URL(`fonts/outfit-latin-wght-normal.woff2${version}`, import.meta.url)}) format("woff2")`, { weight: "100 900", display: "swap" });
+  face.load().then((f) => document.fonts.add(f)).catch(() => {});
+} catch (e) { /* no font loading support: the fallback fonts are used */ }
 // No top-level await here: Home Assistant creates the panel element as soon as the load event of this script fires, and for
 // a module with a top-level await that is BEFORE the module has run to the end. The element would be created as a plain
 // HTMLElement, hass and panel would end up as own properties and shadow the setters of the class once it is defined: the
